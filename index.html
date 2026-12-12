@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ERP de proveedores (simulado) - DEMO</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#eef1f5;color:#1f2933}
+  header{background:#334e68;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:18px;margin:0}
+  .demo{background:#d64545;color:#fff;font-weight:700;padding:4px 10px;border-radius:4px;font-size:12px}
+  nav{background:#486581;color:#d9e2ec;padding:6px 24px;font-size:13px}
+  main{max-width:880px;margin:24px auto;background:#fff;border:1px solid #bcccdc;border-radius:6px;padding:20px 28px}
+  h2{font-size:16px;margin:0 0 4px;color:#243b53}
+  p.sub{margin:0 0 18px;color:#627d98;font-size:13px}
+  .grid{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:center}
+  label{font-size:13px;color:#334e68;text-align:right}
+  input,select{padding:6px 8px;border:1px solid #9fb3c8;border-radius:4px;font-size:14px}
+  .acciones{margin-top:18px;text-align:right}
+  button{background:#2f8132;color:#fff;border:0;padding:8px 22px;border-radius:4px;font-size:14px;cursor:pointer}
+  #resultado{display:none;margin-top:20px;border:1px solid #57ae5b;background:#e3f9e5;border-radius:4px;padding:12px 16px}
+  #error{display:none;margin-top:20px;border:1px solid #d64545;background:#ffe3e3;border-radius:4px;padding:12px 16px}
+  .marca{position:fixed;bottom:12px;right:16px;color:#d64545;opacity:.35;font-size:40px;font-weight:800;transform:rotate(-12deg);pointer-events:none}
+  footer{text-align:center;font-size:11px;color:#829ab1;margin:12px 0 24px}
+</style>
+</head>
+<body>
+<header><h1>ERP de proveedores (simulado)</h1><span class="demo">DEMO · datos ficticios</span></header>
+<nav>Compras &rsaquo; Catálogo de proveedores &rsaquo; Alta de proveedor</nav>
+<main>
+  <h2>Alta de proveedor</h2>
+  <p class="sub">Registro del proveedor homologado. El estado inicial queda definido por la política de activación.</p>
+  <form id="formAlta" onsubmit="return registrar(event)">
+    <div class="grid">
+      <label for="rfc">RFC</label><input id="rfc" name="rfc" maxlength="13" autocomplete="off">
+      <label for="razonSocial">Razón social</label><input id="razonSocial" name="razonSocial" autocomplete="off">
+      <label for="tipoPersona">Tipo de persona</label>
+      <select id="tipoPersona" name="tipoPersona"><option value="">Seleccione…</option><option>Moral</option><option>Fisica</option></select>
+      <label for="correo">Correo de contacto</label><input id="correo" name="correo" autocomplete="off">
+      <label for="folio">Folio de homologación</label><input id="folio" name="folio" autocomplete="off">
+      <label for="riesgo">Nivel de riesgo</label><input id="riesgo" name="riesgo" autocomplete="off">
+      <label for="estado">Estado inicial</label>
+      <select id="estado" name="estado"><option value="">Seleccione…</option><option>Inhabilitado</option><option>Activo</option></select>
+    </div>
+    <div class="acciones"><button id="btnRegistrar" type="submit">Registrar proveedor</button></div>
+  </form>
+  <div id="error"></div>
+  <div id="resultado">
+    <strong>Proveedor registrado.</strong>
+    Número de proveedor: <span id="idProveedor"></span> ·
+    Estado: <span id="estadoRegistrado"></span> ·
+    Fecha: <span id="fechaRegistro"></span>
+  </div>
+</main>
+<footer>Sistema ficticio para demostración. No representa ningún producto comercial.</footer>
+<div class="marca">DEMO</div>
+<script>
+function registrar(e){
+  e.preventDefault();
+  var v=function(id){return document.getElementById(id).value.trim();};
+  var err=document.getElementById('error'), ok=document.getElementById('resultado');
+  err.style.display='none'; ok.style.display='none';
+  var faltan=['rfc','razonSocial','tipoPersona','folio','estado'].filter(function(c){return !v(c);});
+  if(faltan.length){err.textContent='Faltan campos obligatorios: '+faltan.join(', ');err.style.display='block';return false;}
+  var rfc=v('rfc').toUpperCase(), h=0;
+  for(var i=0;i<rfc.length;i++){h=(h*31+rfc.charCodeAt(i))%1000000;}
+  document.getElementById('idProveedor').textContent='PRV-DEMO-'+('000000'+h).slice(-6);
+  document.getElementById('estadoRegistrado').textContent=v('estado');
+  document.getElementById('fechaRegistro').textContent=new Date().toISOString().slice(0,10);
+  ok.style.display='block';
+  return false;
+}
+</script>
+</body>
+</html>
